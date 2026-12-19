@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10121b">
+<title>FOCUS — Productivity</title>
+<style>
+:root{
+ --bg:#10121b;--panel:#191c29;--panel2:#222639;
+ --text:#f5f5fa;--muted:#9298ac;--accent:#9278ff;
+ --border:#2b3042;
+}
+body.light{
+ --bg:#f4f5fa;--panel:#fff;--panel2:#eeeef7;
+ --text:#202238;--muted:#777e93;--border:#e2e4ed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;min-height:100vh;
+ transition:.2s
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:245px;
+ background:var(--panel);border-right:1px solid var(--border);
+ padding:30px 20px;display:flex;flex-direction:column;z-index:5
+}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px;margin-bottom:65px}
+.logo span{color:var(--accent)}
+.menu-label,.eyebrow{
+ color:var(--muted);font-size:10px;letter-spacing:1.5px;font-weight:700
+}
+.menu-label{margin-bottom:18px}
+nav{display:grid;gap:9px}
+.nav-link{
+ background:none;border:0;text-align:left;color:var(--muted);
+ padding:14px;border-radius:9px;font-size:13px
+}
+.nav-link:hover,.nav-link.active{
+ background:#9278ff20;color:var(--accent)
+}
+.sidebar-bottom{margin-top:auto}
+.profile{
+ border-top:1px solid var(--border);padding-top:18px;
+ display:flex;align-items:center;gap:12px;font-size:12px
+}
+.avatar{
+ width:38px;height:38px;border-radius:50%;
+ background:#7662db;display:grid;place-items:center;font-weight:bold
+}
+.profile small{display:block;color:var(--muted);margin-top:5px}
+.main{margin-left:245px;padding:38px 5%;max-width:1600px}
+.topbar,.section-heading{
+ display:flex;justify-content:space-between;align-items:center;gap:15px
+}
+h1{font-size:29px;margin-top:9px}
+.today{font-size:12px;color:var(--muted)}
+.welcome{
+ margin-top:35px;padding:36px;min-height:190px;
+ background:linear-gradient(120deg,#28234b,#443477,#7152bd);
+ border-radius:16px;display:flex;align-items:center;
+ justify-content:space-between;overflow:hidden
+}
+.welcome h2{font-size:clamp(23px,3vw,34px);margin:13px 0}
+.welcome h2 span{color:#c8baff}
+.welcome p{color:#ddd6ff;font-size:13px;line-height:1.7}
+.welcome-icon{font-size:90px;color:#ffffff66}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:16px;margin-top:25px
+}
+.stat-card,.progress-card,.tasks-section{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:22px
+}
+.stat-card span,.stat-card small{display:block;color:var(--muted);font-size:12px}
+.stat-card strong{display:block;font-size:30px;margin:16px 0 8px}
+.stat-card.highlight strong{color:var(--accent)}
+.progress-card{margin-top:22px}
+.section-heading h3{font-size:16px;margin-bottom:7px}
+.section-heading p{color:var(--muted);font-size:12px}
+.progress-track{
+ height:8px;background:var(--panel2);border-radius:20px;
+ overflow:hidden;margin-top:22px
+}
+.progress-fill{
+ height:100%;width:0%;background:linear-gradient(90deg,#8066ef,#b19aff);
+ transition:width .3s
+}
+.tasks-section{margin-top:22px}
+.primary-btn{
+ background:var(--accent);color:white;border:0;
+ border-radius:8px;padding:12px 17px;font-size:12px;font-weight:700
+}
+.primary-btn:hover{background:#7d62ed}
+.task-toolbar{display:flex;gap:12px;margin:24px 0 18px}
+.task-toolbar input,.task-toolbar select,.modal input,.modal select{
+ background:var(--bg);border:1px solid var(--border);
+ color:var(--text);border-radius:8px;padding:12px;font-size:12px
+}
+.task-toolbar input{flex:1;min-width:0}
+.task-list{display:grid;gap:10px}
+.task-item{
+ display:flex;align-items:center;gap:13px;
+ background:var(--panel2);padding:15px;border-radius:9px
+}
+.task-item input{accent-color:var(--accent);width:17px;height:17px}
+.task-info{flex:1;min-width:0}
+.task-info strong{font-size:13px;overflow-wrap:anywhere}
+.task-info small{display:block;margin-top:6px;color:var(--muted);font-size:11px}
+.task-item.done .task-info strong{text-decoration:line-through;opacity:.5}
+.priority{font-size:10px;padding:5px 8px;border-radius:20px;background:#343044;color:#c5b5ff}
+.priority.high{background:#482c35;color:#ff9aab}
+.priority.low{background:#24413a;color:#75dcb7}
+.delete-btn,.close-btn{background:none;color:var(--muted);border:0;padding:8px}
+.delete-btn:hover{color:#ff7088}
+.empty-state{text-align:center;padding:40px 10px}
+.empty-state div{font-size:36px;color:var(--accent)}
+.empty-state h3{margin:12px}
+.empty-state p{color:var(--muted);font-size:12px}
+.modal-overlay{
+ position:fixed;inset:0;background:#000a;z-index:10;
+ display:none;justify-content:center;align-items:center;padding:15px
+}
+.modal-overlay.open{display:flex}
+.modal{
+ width:100%;max-width:430px;background:var(--panel);
+ border:1px solid var(--border);border-radius:16px;padding:25px
+}
+.modal-heading{display:flex;justify-content:space-between;margin-bottom:25px}
+.modal h2{margin-top:8px}
+.modal form{display:grid;gap:12px}
+.modal label{font-size:12px;color:var(--muted);margin-top:5px}
+.full-btn{margin-top:12px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ .sidebar{
+  width:100%;height:auto;bottom:auto;padding:12px;
+  flex-direction:row;align-items:center;justify-content:space-between
+ }
+ .logo{margin:0;font-size:18px}
+ .menu-label,.sidebar-bottom{display:none}
+ nav{display:flex;gap:2px}
+ .nav-link{padding:9px 7px;font-size:11px}
+ .main{margin:0;padding:95px 15px 25px}
+ .welcome{padding:23px}
+ .welcome-icon{font-size:48px}
+ .welcome h2{font-size:23px}
+ .stats{gap:10px}
+ .stat-card{padding:15px}
+ .task-toolbar{flex-direction:column}
+ .today{display:none}
+ .priority{display:none}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+ <div class="logo"><span>✦</span> FOCUS</div>
+ <div class="menu-label">MENU PRINCIPAL</div>
+ <nav>
+  <button class="nav-link active" data-view="overview">▦ Visão geral</button>
+  <button class="nav-link" data-view="tasks">☑ Tarefas</button>
+  <button class="nav-link" data-view="completed">✓ Concluídas</button>
+ </nav>
+ <div class="sidebar-bottom">
+  <button class="nav-link" id="themeToggle">☼ Alterar tema</button>
+  <div class="profile">
+   <div class="avatar">F</div>
+   <div><strong>Utilizador</strong><small>Plano gratuito</small></div>
+  </div>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div>
+   <span class="eyebrow">O TEU ESPAÇO DE PRODUTIVIDADE</span>
+   <h1 id="pageTitle">Visão geral</h1>
+  </div>
+  <span class="today" id="today"></span>
+ </header>
+
+ <section class="welcome">
+  <div>
+   <span class="eyebrow">BEM-VINDO AO FOCUS</span>
+   <h2>Faz acontecer. <span>Um dia de cada vez.</span></h2>
+   <p>Organiza as tuas prioridades e concentra-te no que importa.</p>
+  </div>
+  <div class="welcome-icon">✧</div>
+ </section>
+
+ <section class="stats">
+  <article class="stat-card">
+   <span>Total de tarefas</span><strong id="totalTasks">0</strong>
+   <small>As tuas tarefas</small>
+  </article>
+  <article class="stat-card">
+   <span>Concluídas</span><strong id="completedTasks">0</strong>
+   <small>Objetivos alcançados</small>
+  </article>
+  <article class="stat-card">
+   <span>Pendentes</span><strong id="pendingTasks">0</strong>
+   <small>Ainda por realizar</small>
+  </article>
+  <article class="stat-card highlight">
+   <span>Produtividade</span><strong id="progressPercent">0%</strong>
+   <small>Progresso geral</small>
+  </article>
+ </section>
+
+ <section class="progress-card">
+  <div class="section-heading">
+   <div><h3>O teu progresso</h3><p>Continua a trabalhar nos teus objetivos.</p></div>
+   <strong id="progressLabel">0 / 0</strong>
+  </div>
+  <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+ </section>
+
+ <section class="tasks-section">
+  <div class="section-heading">
+   <div><h3 id="taskHeading">As minhas tarefas</h3><p>Gere as tuas atividades diárias.</p></div>
+   <button class="primary-btn" id="openModal">+ Nova tarefa</button>
+  </div>
+  <div class="task-toolbar">
+   <input id="searchInput" type="search" placeholder="⌕ Pesquisar tarefas...">
+   <select id="filterSelect">
+    <option value="all">Todas</option>
+    <option value="pending">Pendentes</option>
+    <option value="completed">Concluídas</option>
+    <option value="high">Prioridade alta</option>
+   </select>
+  </div>
+  <div id="taskList" class="task-list"></div>
+  <div id="emptyState" class="empty-state" hidden>
+   <div>✧</div><h3>Nada por aqui!</h3>
+   <p>Adiciona uma tarefa e começa a organizar o teu dia.</p>
+  </div>
+ </section>
+</main>
+
+<div class="modal-overlay" id="modal">
+ <div class="modal">
+  <div class="modal-heading">
+   <div><span class="eyebrow">NOVA ATIVIDADE</span><h2>Criar tarefa</h2></div>
+   <button class="close-btn" id="closeModal">✕</button>
+  </div>
+  <form id="taskForm">
+   <label for="taskTitle">Nome da tarefa</label>
+   <input id="taskTitle" required maxlength="100" placeholder="Ex: Terminar projeto">
+   <label for="taskCategory">Categoria</label>
+   <select id="taskCategory">
+    <option>Trabalho</option><option>Pessoal</option>
+    <option>Estudos</option><option>Outros</option>
+   </select>
+   <label for="taskPriority">Prioridade</label>
+   <select id="taskPriority">
+    <option value="normal">Normal</option>
+    <option value="high">Alta</option>
+    <option value="low">Baixa</option>
+   </select>
+   <button type="submit" class="primary-btn full-btn">Criar tarefa</button>
+  </form>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let tasks = [];
+
+try {
+ tasks = JSON.parse(localStorage.getItem("focus_tasks") || "[]");
+ if (!Array.isArray(tasks)) tasks = [];
+} catch {
+ tasks = [];
+}
+
+let currentView = "overview";
+
+function save(){
+ try {
+  localStorage.setItem("focus_tasks",JSON.stringify(tasks));
+ } catch {
+  alert("Não foi possível guardar os dados no navegador.");
+ }
+ render();
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function render(){
+ const completed=tasks.filter(t=>t.done).length;
+ const pending=tasks.length-completed;
+ const percent=tasks.length?Math.round(completed/tasks.length*100):0;
+
+ $("totalTasks").textContent=tasks.length;
+ $("completedTasks").textContent=completed;
+ $("pendingTasks").textContent=pending;
+ $("progressPercent").textContent=percent+"%";
+ $("progressLabel").textContent=completed+" / "+tasks.length;
+ $("progressBar").style.width=percent+"%";
+
+ const search=$("searchInput").value.toLowerCase();
+ const filter=$("filterSelect").value;
+
+ const filtered=tasks.filter(task=>{
+  const matchesSearch=task.title.toLowerCase().includes(search);
+  const matchesFilter=filter==="all"||
+   (filter==="pending"&&!task.done)||
+   (filter==="completed"&&task.done)||
+   (filter==="high"&&task.priority==="high");
+  const matchesView=currentView==="completed"?task.done:
+   currentView==="tasks"?!task.done:true;
+  return matchesSearch&&matchesFilter&&matchesView;
+ });
+
+ $("taskList").innerHTML=filtered.map(task=>`
+  <article class="task-item ${task.done?"done":""}">
+   <input type="checkbox" ${task.done?"checked":""}
+    onchange="toggleTask('${task.id}')">
+   <div class="task-info">
+    <strong>${escapeHTML(task.title)}</strong>
+    <small>${escapeHTML(task.category)}</small>
+   </div>
+   <span class="priority ${task.priority}">
+    ${task.priority==="high"?"Alta":task.priority==="low"?"Baixa":"Normal"}
+   </span>
+   <button class="delete-btn" onclick="deleteTask('${task.id}')"
+    aria-label="Eliminar tarefa">✕</button>
+  </article>`).join("");
+
+ $("emptyState").hidden=filtered.length!==0;
+}
+
+function addTask(title,category,priority){
+ tasks.unshift({
+  id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+  title,category,priority,done:false
+ });
+ save();
+}
+
+function toggleTask(id){
+ tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+ save();
+}
+
+function deleteTask(id){
+ if(!confirm("Queres eliminar esta tarefa?"))return;
+ tasks=tasks.filter(t=>t.id!==id);
+ save();
+}
+
+window.toggleTask=toggleTask;
+window.deleteTask=deleteTask;
+
+$("openModal").onclick=()=>{
+ $("modal").classList.add("open");
+ $("taskTitle").focus();
+};
+function closeModal(){$("modal").classList.remove("open");}
+$("closeModal").onclick=closeModal;
+$("modal").onclick=e=>{if(e.target===$("modal"))closeModal();};
+
+$("taskForm").onsubmit=e=>{
+ e.preventDefault();
+ const title=$("taskTitle").value.trim();
+ if(!title)return;
+ addTask(title,$("taskCategory").value,$("taskPriority").value);
+ $("taskForm").reset();
+ closeModal();
+};
+
+$("searchInput").oninput=render;
+$("filterSelect").onchange=render;
+
+$("themeToggle").onclick=()=>{
+ document.body.classList.toggle("light");
+ localStorage.setItem("focus_theme",
+  document.body.classList.contains("light")?"light":"dark");
+};
+
+if(localStorage.getItem("focus_theme")==="light"){
+ document.body.classList.add("light");
+}
+
+document.querySelectorAll("[data-view]").forEach(button=>{
+ button.onclick=()=>{
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  currentView=button.dataset.view;
+  const titles={overview:"Visão geral",tasks:"Minhas tarefas",completed:"Tarefas concluídas"};
+  $("pageTitle").textContent=titles[currentView];
+  $("taskHeading").textContent=titles[currentView];
+  render();
+ };
+});
+
+$("today").textContent=new Date().toLocaleDateString("pt-PT",{
+ weekday:"long",day:"numeric",month:"long",year:"numeric"
+});
+
+render();
+</script>
+</body>
+</html>
